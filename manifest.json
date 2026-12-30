@@ -1,0 +1,23 @@
+{
+  "UUID":"com.brendangrant.audiopilot",
+  "Name":"AudioPilot",
+  "Author":"Brendan Grant",
+  "Description":"Select a playback output and see the live default.",
+  "Version":"0.1.0",
+  "Icon":"assets/plugin",
+  "Category":"AudioPilot",
+  "CategoryIcon":"assets/action",
+  "CodePaths":{"x86_64-pc-windows-msvc":"bin/OpenDeck.AudioPilot.exe"},
+  "CodePathWin":"bin/OpenDeck.AudioPilot.exe",
+  "OS":[{"Platform":"windows","MinimumVersion":"10"}],
+  "Actions":[{
+    "UUID":"com.brendangrant.audiopilot.output",
+    "Name":"Select Output",
+    "Tooltip":"Set the default audio output",
+    "Icon":"assets/action",
+    "PropertyInspectorPath":"ui/index.html",
+    "States":[{"Image":"assets/key","TitleAlignment":"bottom","FontSize":"11"}],
+    "Controllers":["Keypad"],
+    "SupportedInMultiActions":false
+  }]
+}

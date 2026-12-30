@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<style>
+:root{color-scheme:dark;font:13px system-ui;color:#eef3fa}
+body{margin:10px auto;max-width:430px;padding:0 12px}
+label{display:block;margin:12px 0 5px;color:#c8d0da;font-weight:600}
+input,select,button{font:inherit;color:inherit;background:#252a32;border:1px solid #525b69;border-radius:6px;padding:7px;width:100%;box-sizing:border-box}
+button{width:auto;cursor:pointer}button:hover{background:#364451}
+.row{display:flex;gap:8px}.row>*{min-width:0}.row label{flex:1}.row label>*{margin-top:5px}
+p{line-height:1.5;color:#b6c3d3}#status{color:#77e6c0}
+</style>
+<label for="output">Playback device</label>
+<div class="row"><select id="output"><option>Scanning…</option></select><button id="refresh">Refresh</button></div>
+<label for="mode">Switch</label>
+<select id="mode"><option value="media">Playback only</option><option value="all">Playback and communications</option><option value="calls">Communications only</option></select>
+<div class="row">
+<label>Key label<input id="label" maxlength="12" placeholder="Automatic"></label>
+<label>Icon<select id="icon"><option value="auto">Automatic</option><option value="speaker">Speaker</option><option value="phones">Headphones</option><option value="monitor">Monitor</option><option value="usb">USB</option></select></label>
+</div>
+<p id="status" role="status">Connecting to AudioPilot…</p>
+<p>Active means this device is the default for every selected role. Playback only leaves your calls unchanged.</p>
+<script src="inspector.js"></script></html>
