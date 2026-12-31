@@ -15,22 +15,29 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionIn
       const suffix = devices.filter(x=>x.name===d.name).length>1 ? " · "+d.id.slice(-7,-1) : "";
       output.add(new Option(d.name + suffix + (roles.length ? " — "+roles.join(", ") : ""), d.id));
     }
-    const d = devices.find(x=>x.id===settings.id);
+    const exact = devices.find(x=>x.id===settings.id);
+    const matches = settings.id && settings.name?.trim() ? devices.filter(x=>x.name===settings.name) : [];
+    const d = exact || (matches.length===1 ? matches[0] : undefined);
     if (!d && settings.id) output.add(new Option("Offline — "+settings.name, settings.id));
-    output.value = settings.id || "";
+    output.value = d?.id || settings.id || "";
     mode.value = settings.mode || "media";
     label.value = settings.label || "";
     label.placeholder = settings.name?.split(" (")[0] || "Automatic";
     icon.value = settings.icon || "auto";
     status.textContent = !settings.id ? (devices.length ? "Select an output for this key." : "No playback devices found.") :
+      !d && matches.length>1 ? "Multiple devices have this name. Select the correct output." :
       !d ? "Offline. Reconnect the device or choose another output." :
       (mode.value==="calls" ? d.calls : d.media && (mode.value!=="all" || d.calls)) ?
       "Active · Already selected" : "Ready · Press the key to switch";
+    if (d && !exact) status.textContent += " · Matched by device name";
   }
-  function save() {
+  function save(event) {
     const d = devices.find(x=>x.id===output.value);
-    settings = {id:output.value, name:d?.name || (output.value ? settings.name : ""),
-      label:label.value, mode:mode.value, icon:icon.value};
+    if (event.target === output) {
+      settings.id = output.value;
+      settings.name = d?.name || "";
+    }
+    settings = {...settings, label:label.value, mode:mode.value, icon:icon.value};
     send({event:"setSettings",context,payload:settings});
     render();
   }

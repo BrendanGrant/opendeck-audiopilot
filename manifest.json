@@ -3,7 +3,7 @@
   "Name":"AudioPilot",
   "Author":"Brendan Grant",
   "Description":"Select a playback output and see the live default.",
-  "Version":"0.1.0",
+  "Version":"0.1.1",
   "Icon":"assets/plugin",
   "Category":"AudioPilot",
   "CategoryIcon":"assets/action",

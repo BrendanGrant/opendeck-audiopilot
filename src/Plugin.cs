@@ -18,6 +18,15 @@ interface IOutputs
 record Key(JsonNode Context, string Id, string Name, string Label, string Icon, string Mode)
 {
     public string? Image;
+
+    public Output? Resolve(IReadOnlyList<Output> outputs)
+    {
+        if (string.IsNullOrWhiteSpace(Id)) return null;
+        var exact = outputs.FirstOrDefault(o => o.Id == Id);
+        if (exact != null || string.IsNullOrWhiteSpace(Name)) return exact;
+        var matches = outputs.Where(o => o.Name == Name).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
 }
 
 sealed class Plugin(IOutputs audio, Func<object, Task> send)
@@ -55,9 +64,9 @@ sealed class Plugin(IOutputs audio, Func<object, Task> send)
             try
             {
                 var key = keys[slot];
-                if (!audio.List().Any(o => o.Id == key.Id)) throw new InvalidOperationException("Output unavailable");
-                audio.Select(key.Id, key.Mode);
-                if (!audio.List().Any(o => o.Id == key.Id && o.Active(key.Mode)))
+                var target = key.Resolve(audio.List()) ?? throw new InvalidOperationException("Output unavailable or ambiguous");
+                audio.Select(target.Id, key.Mode);
+                if (!audio.List().Any(o => o.Id == target.Id && o.Active(key.Mode)))
                     throw new InvalidOperationException("Default did not change");
             }
             catch (Exception ex)
@@ -77,7 +86,7 @@ sealed class Plugin(IOutputs audio, Func<object, Task> send)
         catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
         foreach (var key in keys.Values)
         {
-            var output = outputs?.FirstOrDefault(o => o.Id == key.Id);
+            var output = outputs == null ? null : key.Resolve(outputs);
             var state = key.Id == "" ? "SET UP" : outputs == null ? "ERROR" :
                 output == null ? "OFFLINE" : output.Active(key.Mode) ? "ACTIVE" : "READY";
             var image = Face.Draw(key, output?.Name ?? key.Name, state);

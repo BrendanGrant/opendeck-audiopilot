@@ -42,6 +42,24 @@ sent.Clear();
 audio.Selected="b";
 await plugin.Refresh();
 Check(sent.Count==0);
+Task Reconnect(string evt, string id="old") => plugin.Handle(JsonSerializer.SerializeToNode(
+    new { @event=evt, context="usb", payload=new { settings=new { id, name="a", label="Phones", mode="media" } } })!);
+await Reconnect("willAppear");
+Check(Svg("usb").Contains("READY"));
+await Reconnect("keyDown");
+Check(audio.Selected=="a" && audio.Count==2 && Svg("usb").Contains("ACTIVE"));
+audio.Duplicate=true;
+await plugin.Refresh();
+Check(Svg("usb").Contains("OFFLINE"));
+await Reconnect("keyDown");
+Check(audio.Count==2 && sent.Any(m=>m["context"]!.ToString()=="usb" && m["event"]!.ToString()=="showAlert"));
+await Reconnect("keyDown","b");
+Check(audio.Selected=="b" && audio.Count==3 && Svg("usb").Contains("ACTIVE"));
+audio.Duplicate=false;
+await Reconnect("willAppear","");
+Check(Svg("usb").Contains("SET UP"));
+await Reconnect("willAppear","b");
+Check(Svg("usb").Contains("ACTIVE"));
 Console.WriteLine("Simulated key tests passed");
 if (args.Length==0) return;
 
@@ -91,6 +109,7 @@ class Fake : IOutputs
 {
     public int Count;
     public string Selected="a";
-    public IReadOnlyList<Output> List() => new[]{"a","b"}.Select(id=>new Output(id,id,id==Selected,id=="b",id==Selected)).ToArray();
+    public bool Duplicate;
+    public IReadOnlyList<Output> List() => new[]{"a","b"}.Select(id=>new Output(id,Duplicate?"a":id,id==Selected,id=="b",id==Selected)).ToArray();
     public void Select(string id,string mode) { Selected=id; Count++; }
 }

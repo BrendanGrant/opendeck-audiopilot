@@ -14,7 +14,7 @@ Drag **AudioPilot → Select Output** onto a key. Choose a device and optionally
 
 Microphones are never changed. Apps with explicit routing may keep using their chosen device.
 
-A green border and ACTIVE indicate the selected device is the default for all requested roles. READY means pressing the key will select it. OFFLINE retains the saved endpoint ID. If Windows replaces the ID, select the device again. No automatic substitution is made. A failed switch triggers an alert. Windows uses the undocumented IPolicyConfig interface and changes each role separately, so a failure can leave some roles changed.
+A green border and ACTIVE indicate the selected device is the default for all requested roles. READY means pressing the key will select it. OFFLINE retains the saved endpoint ID. If Windows replaces the ID, AudioPilot uses an exact device name match when only one connected output has that name. If several match, the key stays offline until you select one or the ambiguity clears. The original ID always takes priority. Refresh the picker to see the current match. A failed switch triggers an alert. Windows uses the undocumented IPolicyConfig interface and changes each role separately, so a failure can leave some roles changed.
 
 Visible keys check defaults every second. The inspector shows a snapshot at opening or refresh. The action has no network dependency outside the local OpenDeck WebSocket.
 
